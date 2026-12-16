@@ -1,0 +1,14 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+    volumes:
+      - ../:/workspaces/typescript-hello:cached
+    network_mode: host
+    env_file:
+      - path: ../.env
+        required: true
+    working_dir: /workspaces/typescript-hello
+    command: sleep infinity
