@@ -39,7 +39,9 @@
     "test:ci": "npm run jest:base -- --runInBand --detectOpenHandles --ci --coverage --config jest.ci.config.ts",
     "test:unit": "npm run jest:base -- --config jest.unit.config.ts",
     "test:int": "npm run jest:base -- --config jest.int.config.ts",
-    "check:coverage": "tsx scripts/check-coverage.ts"
+    "check:coverage": "tsx scripts/check-coverage.ts",
+    "example:service": "tsx examples/camera.advertising.example.ts",
+    "example:discovery": "tsx examples/camera.discovery.example.ts"
   },
   "dependencies": {
     "zeromq": "^6.5.0",
