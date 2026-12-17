@@ -13,3 +13,5 @@ export type {
   Scheduler
 } from './hello.types';
 export { DiscoveryEventType } from './hello.types';
+export { ScheduledAdvertizer } from './advertizer/scheduled.advertizer';
+export { ScheduledDiscoverer } from './discoverer/scheduled.discoverer';
