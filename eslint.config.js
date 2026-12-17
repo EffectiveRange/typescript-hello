@@ -26,17 +26,10 @@ export default [
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
       '@typescript-eslint/explicit-function-return-type': 'error',
       '@typescript-eslint/no-explicit-any': 'off',
-      '@typescript-eslint/ban-types': 'off',
       '@typescript-eslint/ban-ts-comment': 'warn'
     }
   },
   {
-    files: ['src/generated/mediamtx/**/*.ts'],
-    rules: {
-      '@typescript-eslint/explicit-function-return-type': 'off'
-    }
-  },
-  {
-    ignores: ['node_modules/', 'dist/', 'build/', 'mongo-data/']
+    ignores: ['node_modules/', 'dist/', 'build/', 'coverage/']
   }
 ];

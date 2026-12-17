@@ -1,5 +1,5 @@
 import { UUID } from 'node:crypto';
-import { PrefixedGroup } from './common/prefixed.group';
+import type { PrefixedGroup } from './common/prefixed.group';
 
 export enum GroupPrefix {
   HELLO = 'hello',

@@ -1,5 +1,5 @@
 import { Advertizer, Group, Sender, ServiceInfo } from '../hello.types';
-import { childLogger, Logger } from '../logger';
+import { childLogger, Logger } from '@effectiverange/typescript-logger';
 import { PrefixedGroup } from '../common/prefixed.group';
 
 export class DefaultAdvertizer implements Advertizer {

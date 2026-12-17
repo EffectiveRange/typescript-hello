@@ -8,17 +8,16 @@ const config: Config.InitialOptions = {
     '^.+\\.ts$': [
       'ts-jest',
       {
-        tsconfig: 'tsconfig.spec.json',
+        tsconfig: 'tsconfig.test.json',
         useESM: true
       }
     ]
   },
   setupFilesAfterEnv: ['<rootDir>/test/unit/jest.setup.unit.ts'],
-  setupFiles: ['<rootDir>/test/jest.env.setup.ts'],
   moduleNameMapper: {
     '^(\\.{1,2}/.*)\\.js$': '$1'
   },
-  testMatch: ['<rootDir>/test/unit/**/*.spec.ts']
+  testMatch: ['<rootDir>/test/unit/**/*.test.ts']
 };
 
 export default config;

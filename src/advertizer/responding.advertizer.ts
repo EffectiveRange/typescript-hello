@@ -1,6 +1,6 @@
 import { DefaultAdvertizer } from './default.advertizer';
 import { Group, OnMessage, Receiver, Sender, ServiceInfo } from '../hello.types';
-import { Logger } from 'winston';
+import { Logger } from '@effectiverange/typescript-logger';
 import { PrefixedGroup } from '../common/prefixed.group';
 import { ServiceMatcher } from '../common/service.matcher';
 import { ServiceQuerySchema } from '../common/service.schema';

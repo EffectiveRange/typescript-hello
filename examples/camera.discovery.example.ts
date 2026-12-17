@@ -1,6 +1,7 @@
 import { DiscoveryEvent, Group, Hello, ServiceQuery } from '../src';
-import { defaultLogger as logger } from '../src/logger';
-import { setupShutdown } from './utils';
+import { createExampleLogger, setupShutdown } from './utils';
+
+const logger = createExampleLogger('camera-discovery-example');
 
 async function main(): Promise<void> {
   const shutdown = setupShutdown();
@@ -25,7 +26,9 @@ async function main(): Promise<void> {
   // Send a service query to trigger advertisement from matching services
   await discoverer.discover(query);
 
+  logger.info('Discovering camera services, press Ctrl+C to stop', { group: group.name, query });
   await shutdown;
+  logger.info('Shutting down');
 }
 
 main().catch((error) => {

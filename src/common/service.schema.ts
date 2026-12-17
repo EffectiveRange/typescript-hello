@@ -6,7 +6,7 @@ export const ServiceInfoSchema = z.object({
   name: z.string(),
   role: z.string(),
   urls: z.record(z.string(), z.string()),
-  info: z.record(z.string(), z.string()).optional(),
+  info: z.record(z.string(), z.any()).optional(),
   address: z.string().optional()
 });
 

@@ -3,7 +3,7 @@ import { DefaultAdvertizer } from './advertizer/default.advertizer';
 import { DefaultDiscoverer } from './discoverer/default.discoverer';
 import { DishReceiver } from './transport/dish.receiver';
 import { HelloBuilder } from './hello.builder';
-import { Logger } from 'winston';
+import { Logger } from '@effectiverange/typescript-logger';
 import { RadioSender } from './transport/radio.sender';
 import { RespondingAdvertizer } from './advertizer/responding.advertizer';
 import { ScheduledAdvertizer } from './advertizer/scheduled.advertizer';

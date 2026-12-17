@@ -1,6 +1,6 @@
 import { AbstractScheduler } from '../common/abstract.scheduler';
 import { Advertizer, Group, ServiceInfo } from '../hello.types';
-import { Logger } from 'winston';
+import { Logger } from '@effectiverange/typescript-logger';
 
 export class ScheduledAdvertizer extends AbstractScheduler<ServiceInfo> implements Advertizer {
   constructor(

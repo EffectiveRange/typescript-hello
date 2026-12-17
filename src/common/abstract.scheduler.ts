@@ -1,5 +1,5 @@
 import { Scheduler } from '../hello.types';
-import { childLogger, Logger } from '../logger';
+import { childLogger, Logger } from '@effectiverange/typescript-logger';
 
 export abstract class AbstractScheduler<T> implements Scheduler<T> {
   protected readonly log: Logger;

@@ -3,7 +3,7 @@
 import { mock, mockReset } from 'jest-mock-extended';
 import { randomUUID } from 'node:crypto';
 import { Dish } from 'zeromq/draft';
-import { Message } from 'zeromq/src';
+import { Message } from 'zeromq';
 import { type ServiceInfo, ServiceQuery } from '../../../src';
 import { DishReceiver } from '../../../src/transport/dish.receiver';
 import { PrefixedGroup } from '../../../src/common/prefixed.group';

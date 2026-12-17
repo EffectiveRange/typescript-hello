@@ -1,7 +1,7 @@
 {
   "name": "@effectiverange/typescript-hello",
   "version": "0.0.0",
-  "description": "",
+  "description": "A service advertizer/discovery protocol library using ZeroMQ",
   "homepage": "https://github.com/EffectiveRange/typescript-hello#readme",
   "bugs": {
     "url": "https://github.com/EffectiveRange/typescript-hello/issues"
@@ -11,8 +11,11 @@
     "url": "git+https://github.com/EffectiveRange/typescript-hello.git"
   },
   "license": "MIT",
-  "author": "",
   "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=24"
+  },
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "exports": {
@@ -28,9 +31,8 @@
     "registry": "https://npm.pkg.github.com"
   },
   "scripts": {
-    "version": "tsx scripts/set-version.ts",
-    "transpile": "npx tsc && npx tsc-alias",
-    "build": "npm run version && npm run transpile",
+    "build": "npx tsc && npx tsc-alias",
+    "typecheck": "tsc -p tsconfig.test.json --noEmit && tsc -p tsconfig.examples.json",
     "lint": "eslint . --ext .ts",
     "lint:fix": "eslint . --ext .ts --fix",
     "jest:base": "node --experimental-vm-modules node_modules/jest/bin/jest.js --verbose --silent",
@@ -39,22 +41,18 @@
     "test:ci": "npm run jest:base -- --runInBand --detectOpenHandles --ci --coverage --config jest.ci.config.ts",
     "test:unit": "npm run jest:base -- --config jest.unit.config.ts",
     "test:int": "npm run jest:base -- --config jest.int.config.ts",
-    "check:coverage": "tsx scripts/check-coverage.ts",
-    "example:service": "tsx examples/camera.advertising.example.ts",
+    "example:advertising": "tsx examples/camera.advertising.example.ts",
     "example:discovery": "tsx examples/camera.discovery.example.ts"
   },
   "dependencies": {
+    "@effectiverange/typescript-logger": "^0.1.0",
     "zeromq": "^6.5.0",
     "zod": "^4.1.12"
-  },
-  "peerDependencies": {
-    "winston": "^3.19.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.2",
     "@types/jest": "^30.0.0",
     "@types/node": "^24.10.1",
-    "dotenv": "^17.2.3",
     "eslint": "10.7.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.4",
@@ -65,7 +63,6 @@
     "tsc-alias": "^1.8.16",
     "tsx": "^4.21.0",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.63.0",
-    "winston": "^3.19.0"
+    "typescript-eslint": "8.63.0"
   }
 }

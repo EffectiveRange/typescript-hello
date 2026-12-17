@@ -1,6 +1,6 @@
 import { Radio } from 'zeromq/draft.js';
 import { Sender } from '../hello.types';
-import { childLogger, Logger } from '../logger';
+import { childLogger, Logger } from '@effectiverange/typescript-logger';
 import { PrefixedGroup } from '../common/prefixed.group';
 
 export class RadioSender implements Sender {

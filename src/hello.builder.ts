@@ -1,7 +1,7 @@
 ﻿import { DefaultAdvertizer } from './advertizer/default.advertizer';
 import { DefaultDiscoverer } from './discoverer/default.discoverer';
 import { Hello } from './hello.factory';
-import { Logger } from 'winston';
+import { Logger } from '@effectiverange/typescript-logger';
 import { ScheduledAdvertizer } from './advertizer/scheduled.advertizer';
 import { ScheduledDiscoverer } from './discoverer/scheduled.discoverer';
 

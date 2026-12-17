@@ -1,6 +1,6 @@
 import { Dish } from 'zeromq/draft.js';
 import { OnMessage, Receiver } from '../hello.types';
-import { childLogger, Logger } from '../logger';
+import { childLogger, Logger } from '@effectiverange/typescript-logger';
 import { PrefixedGroup } from '../common/prefixed.group';
 
 export class DishReceiver implements Receiver {

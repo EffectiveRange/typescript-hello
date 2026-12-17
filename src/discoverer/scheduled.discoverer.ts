@@ -1,7 +1,7 @@
 import { UUID } from 'node:crypto';
 import { AbstractScheduler } from '../common/abstract.scheduler';
 import { Discoverer, DiscoveryEventType, Group, OnDiscoveryEvent, ServiceInfo, ServiceQuery } from '../hello.types';
-import { Logger } from 'winston';
+import { Logger } from '@effectiverange/typescript-logger';
 
 export class ScheduledDiscoverer extends AbstractScheduler<ServiceQuery> implements Discoverer {
   constructor(

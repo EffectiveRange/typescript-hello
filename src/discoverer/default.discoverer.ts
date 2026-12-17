@@ -11,7 +11,7 @@ import {
   ServiceInfo,
   ServiceQuery
 } from '../hello.types';
-import { childLogger, Logger } from '../logger';
+import { childLogger, Logger } from '@effectiverange/typescript-logger';
 import { PrefixedGroup } from '../common/prefixed.group';
 import { ServiceMatcher } from '../common/service.matcher';
 import { ServiceInfoSchema } from '../common/service.schema';

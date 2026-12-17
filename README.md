@@ -19,7 +19,7 @@ Services announce themselves on a multicast group (advertizers) and other nodes 
     - keeps the discovered services, available through `getServices()`
     - the `scheduled` discoverer re-sends the query periodically or once after a delay
 - **Transport**: ZeroMQ RADIO/DISH (draft) sockets, with received messages validated using zod
-- **Pluggable logging**: accepts any `winston.Logger`, logs nothing by default
+- **Pluggable logging**: accepts a `Logger` from [@effectiverange/typescript-logger](https://github.com/EffectiveRange/typescript-logger), logs nothing by default
 - Resources are released on `stop()` or automatically with `using` (`Symbol.dispose`)
 
 ## Installation
@@ -32,10 +32,10 @@ The package is published to GitHub Packages. Configure the registry for the `@ef
 //npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
 ```
 
-Then install the library together with its peer dependency:
+Then install the library (it brings in `@effectiverange/typescript-logger` and winston as dependencies):
 
 ```bash
-npm install @effectiverange/typescript-hello winston
+npm install @effectiverange/typescript-hello
 ```
 
 Requires a platform supported by [zeromq](https://www.npmjs.com/package/zeromq) with draft sockets (RADIO/DISH).
@@ -106,13 +106,13 @@ advertizer.cancel(); // cancel the pending schedule
 
 ### Logging
 
-Pass a `winston.Logger` as the last argument of the builder or factory methods. Every component logs through a child
-logger with its class name as `context`. Without a logger the library is silent.
+Pass a `Logger` as the last argument of the builder or factory methods. Every component logs through a child logger
+with its class name as `context`. Without a logger the library is silent.
 
 ```ts
-import winston from 'winston';
+import { createLogger } from '@effectiverange/typescript-logger';
 
-const logger = winston.createLogger({ level: 'debug', transports: [new winston.transports.Console()] });
+const logger = createLogger({ application: 'my-app', appVersion: '1.0.0', level: 'debug' });
 
 Hello.builder(logger).advertizer().scheduled();
 Hello.defaultDiscoverer(logger);
@@ -127,12 +127,13 @@ Runnable examples are in the [examples](examples) directory:
 
 ```bash
 npm run example:discovery
-npm run example:service
+npm run example:advertising
 ```
 
 ## Development
 
 ```bash
+export GITHUB_TOKEN=<token with read:packages>
 npm install
 npm run build
 npm run lint

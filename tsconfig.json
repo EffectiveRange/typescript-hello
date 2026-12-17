@@ -6,9 +6,6 @@
     "esModuleInterop": true,
     "declaration": true,
 
-    "experimentalDecorators": true,
-    "emitDecoratorMetadata": true,
-
     "outDir": "dist",
     "rootDir": "src",
 
@@ -21,5 +18,5 @@
     "resolveFullPaths": true,
     "verbose": false
   },
-  "include": ["src/**/**.*"],
+  "include": ["src"]
 }

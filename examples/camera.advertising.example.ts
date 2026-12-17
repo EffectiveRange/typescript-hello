@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { Group, Hello, ServiceInfo } from '../src';
-import { defaultLogger as logger } from '../src/logger';
-import { setupShutdown } from './utils';
+import { createExampleLogger, setupShutdown } from './utils';
+
+const logger = createExampleLogger('camera-advertising-example');
 
 async function main(): Promise<void> {
   const shutdown = setupShutdown();
@@ -38,7 +39,9 @@ async function main(): Promise<void> {
   // Schedule periodic advertisements every 10 seconds
   advertizer.schedulePeriodic(service, 10);
 
+  logger.info('Advertising camera service, press Ctrl+C to stop', { service: service.name, group: group.name });
   await shutdown;
+  logger.info('Shutting down');
 }
 
 main().catch((error) => {
