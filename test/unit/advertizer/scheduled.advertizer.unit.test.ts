@@ -4,6 +4,7 @@ import { mock, mockReset } from 'jest-mock-extended';
 import { randomUUID } from 'node:crypto';
 import type { Advertizer, Group, ServiceInfo } from '../../../src';
 import { ScheduledAdvertizer } from '../../../src/advertizer/scheduled.advertizer';
+import logger from '../../test.logger';
 
 const advertizer = mock<Advertizer>();
 
@@ -14,7 +15,7 @@ beforeEach(() => {
 describe('ScheduledAdvertizer', () => {
   it('should start the underlying advertizer on start', async () => {
     // Given
-    using scheduler = new ScheduledAdvertizer(advertizer);
+    using scheduler = new ScheduledAdvertizer(advertizer, logger);
     const group: Group = { url: 'udp://239.0.0.1:5555', name: 'test-group' };
 
     // When
@@ -26,7 +27,7 @@ describe('ScheduledAdvertizer', () => {
 
   it('should stop the underlying advertizer on stop', async () => {
     // Given
-    const scheduler = new ScheduledAdvertizer(advertizer);
+    const scheduler = new ScheduledAdvertizer(advertizer, logger);
     const group: Group = { url: 'udp://239.0.0.1:5555', name: 'test-group' };
 
     await scheduler.start(group);
@@ -40,7 +41,7 @@ describe('ScheduledAdvertizer', () => {
 
   it('should stop the underlying advertizer on dispose', async () => {
     // Given
-    const scheduler = new ScheduledAdvertizer(advertizer);
+    const scheduler = new ScheduledAdvertizer(advertizer, logger);
     const group: Group = { url: 'udp://239.0.0.1:5555', name: 'test-group' };
 
     await scheduler.start(group);
@@ -54,7 +55,7 @@ describe('ScheduledAdvertizer', () => {
 
   it('should advertise the service after a delay', async () => {
     // Given
-    using scheduler = new ScheduledAdvertizer(advertizer);
+    using scheduler = new ScheduledAdvertizer(advertizer, logger);
     const service: ServiceInfo = {
       uuid: randomUUID(),
       name: 'test-service',
@@ -76,7 +77,7 @@ describe('ScheduledAdvertizer', () => {
 
   it('should advertise the service periodically', async () => {
     // Given
-    using scheduler = new ScheduledAdvertizer(advertizer);
+    using scheduler = new ScheduledAdvertizer(advertizer, logger);
 
     // When
     scheduler.schedulePeriodic(undefined, 0.1);

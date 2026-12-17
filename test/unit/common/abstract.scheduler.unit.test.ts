@@ -118,7 +118,7 @@ class TestScheduler extends AbstractScheduler<string> {
     private callback: (data: string | undefined) => void,
     interval?: number
   ) {
-    super(interval);
+    super(interval, logger);
   }
 
   [Symbol.dispose](): void {

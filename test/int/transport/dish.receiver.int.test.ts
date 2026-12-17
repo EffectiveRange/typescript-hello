@@ -2,13 +2,14 @@ import { Dish, Radio } from 'zeromq/draft';
 import { type ServiceQuery } from '../../../src';
 import { DishReceiver } from '../../../src/transport/dish.receiver';
 import { PrefixedGroup } from '../../../src/common/prefixed.group';
+import logger from '../../test.logger';
 
 describe('DishReceiver', () => {
   it('should receive message', async () => {
     // Given
     const radio = new Radio();
     const dish = new Dish();
-    using receiver = new DishReceiver(dish);
+    using receiver = new DishReceiver(dish, logger);
 
     const receivedPromise = new Promise<void>((resolve) => {
       receiver.register(async (data: object): Promise<void> => {

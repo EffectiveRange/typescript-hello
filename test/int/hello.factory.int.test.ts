@@ -5,11 +5,12 @@ import { HelloBuilder } from '../../src/hello.builder';
 import { RespondingAdvertizer } from '../../src/advertizer/responding.advertizer';
 import { ScheduledAdvertizer } from '../../src/advertizer/scheduled.advertizer';
 import { ScheduledDiscoverer } from '../../src/discoverer/scheduled.discoverer';
+import logger from '../test.logger';
 
 describe('Hello factory', () => {
   it('should create a default advertizer', () => {
     // When
-    const advertizer = Hello.defaultAdvertizer(false);
+    const advertizer = Hello.defaultAdvertizer(false, undefined, logger);
 
     // Then
     expect(advertizer).toBeInstanceOf(DefaultAdvertizer);
@@ -18,7 +19,7 @@ describe('Hello factory', () => {
 
   it('should create a responding default advertizer', () => {
     // When
-    const advertizer = Hello.defaultAdvertizer(true, 0.1);
+    const advertizer = Hello.defaultAdvertizer(true, 0.1, logger);
 
     // Then
     expect(advertizer).toBeInstanceOf(RespondingAdvertizer);
@@ -26,7 +27,7 @@ describe('Hello factory', () => {
 
   it('should create a scheduled advertizer', () => {
     // When
-    const advertizer = Hello.scheduledAdvertizer(false);
+    const advertizer = Hello.scheduledAdvertizer(false, undefined, logger);
 
     // Then
     expect(advertizer).toBeInstanceOf(ScheduledAdvertizer);
@@ -36,7 +37,7 @@ describe('Hello factory', () => {
 
   it('should create a responding scheduled advertizer', () => {
     // When
-    const advertizer = Hello.scheduledAdvertizer(true, 0.1);
+    const advertizer = Hello.scheduledAdvertizer(true, 0.1, logger);
 
     // Then
     expect(advertizer).toBeInstanceOf(ScheduledAdvertizer);
@@ -46,7 +47,7 @@ describe('Hello factory', () => {
 
   it('should create a default discoverer', () => {
     // When
-    const discoverer = Hello.defaultDiscoverer();
+    const discoverer = Hello.defaultDiscoverer(logger);
 
     // Then
     expect(discoverer).toBeInstanceOf(DefaultDiscoverer);
@@ -54,7 +55,7 @@ describe('Hello factory', () => {
 
   it('should create a scheduled discoverer', () => {
     // When
-    const discoverer = Hello.scheduledDiscoverer();
+    const discoverer = Hello.scheduledDiscoverer(logger);
 
     // Then
     expect(discoverer).toBeInstanceOf(ScheduledDiscoverer);
@@ -62,7 +63,7 @@ describe('Hello factory', () => {
 
   it('should create a builder', () => {
     // When
-    const builder = Hello.builder();
+    const builder = Hello.builder(logger);
 
     // Then
     expect(builder).toBeInstanceOf(HelloBuilder);

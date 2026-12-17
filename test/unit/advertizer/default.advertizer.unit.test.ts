@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { type Group, Sender, type ServiceInfo } from '../../../src';
 import { DefaultAdvertizer } from '../../../src/advertizer/default.advertizer';
 import { PrefixedGroup } from '../../../src/common/prefixed.group';
+import logger from '../../test.logger';
 
 const sender = mock<Sender>();
 
@@ -15,7 +16,7 @@ beforeEach(() => {
 describe('DefaultAdvertizer', () => {
   it('should start the sender on start', async () => {
     // Given
-    using advertizer = new DefaultAdvertizer(sender);
+    using advertizer = new DefaultAdvertizer(sender, logger);
     const group: Group = { url: 'udp://239.0.0.1:5555', name: 'test-group' };
 
     // When
@@ -27,7 +28,7 @@ describe('DefaultAdvertizer', () => {
 
   it('should stop the sender on stop', async () => {
     // Given
-    const advertizer = new DefaultAdvertizer(sender);
+    const advertizer = new DefaultAdvertizer(sender, logger);
     const group: Group = { url: 'udp://239.0.0.1:5555', name: 'test-group' };
     await advertizer.start(group);
 
@@ -40,7 +41,7 @@ describe('DefaultAdvertizer', () => {
 
   it('should stop the sender on dispose', async () => {
     // Given
-    const advertizer = new DefaultAdvertizer(sender);
+    const advertizer = new DefaultAdvertizer(sender, logger);
     const group: Group = { url: 'udp://239.0.0.1:5555', name: 'test-group' };
     await advertizer.start(group);
 
@@ -53,7 +54,7 @@ describe('DefaultAdvertizer', () => {
 
   it('should advertise the service passed to advertise', async () => {
     // Given
-    using advertizer = new DefaultAdvertizer(sender);
+    using advertizer = new DefaultAdvertizer(sender, logger);
     const group: Group = { url: 'udp://239.0.0.1:5555', name: 'test-group' };
     const service: ServiceInfo = {
       uuid: randomUUID(),
@@ -73,7 +74,7 @@ describe('DefaultAdvertizer', () => {
 
   it('should advertise the service passed to start', async () => {
     // Given
-    using advertizer = new DefaultAdvertizer(sender);
+    using advertizer = new DefaultAdvertizer(sender, logger);
     const group: Group = { url: 'udp://239.0.0.1:5555', name: 'test-group' };
     const service: ServiceInfo = {
       uuid: randomUUID(),
@@ -93,7 +94,7 @@ describe('DefaultAdvertizer', () => {
 
   it('should not advertise if not started', async () => {
     // Given
-    using advertizer = new DefaultAdvertizer(sender);
+    using advertizer = new DefaultAdvertizer(sender, logger);
     const service: ServiceInfo = {
       uuid: randomUUID(),
       name: 'test-service',
@@ -110,7 +111,7 @@ describe('DefaultAdvertizer', () => {
 
   it('should not advertise if no service info', async () => {
     // Given
-    using advertizer = new DefaultAdvertizer(sender);
+    using advertizer = new DefaultAdvertizer(sender, logger);
     const group: Group = { url: 'udp://239.0.0.1:5555', name: 'test-group' };
     await advertizer.start(group);
 
