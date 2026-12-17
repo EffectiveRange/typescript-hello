@@ -7,6 +7,7 @@ import { Message } from 'zeromq';
 import { type ServiceInfo, ServiceQuery } from '../../../src';
 import { DishReceiver } from '../../../src/transport/dish.receiver';
 import { PrefixedGroup } from '../../../src/common/prefixed.group';
+import logger from '../../test.logger';
 
 const dish = mock<Dish>();
 
@@ -17,7 +18,7 @@ beforeEach(() => {
 describe('DishReceiver', () => {
   it('should throw error when restarted without stopping', async () => {
     // Given
-    using receiver = new DishReceiver(dish);
+    using receiver = new DishReceiver(dish, logger);
     const group = PrefixedGroup.hello({ url: 'udp://239.0.0.1:5555', name: 'test-group' });
 
     await receiver.start(group);
@@ -28,7 +29,7 @@ describe('DishReceiver', () => {
 
   it('should throw error when fails to connect socket', async () => {
     // Given
-    using receiver = new DishReceiver(dish);
+    using receiver = new DishReceiver(dish, logger);
     const group = PrefixedGroup.hello({ url: 'udp://239.0.0.1:5555', name: 'test-group' });
     dish.bind.mockImplementation(() => {
       throw new Error('Bind failed');
@@ -40,7 +41,7 @@ describe('DishReceiver', () => {
 
   it('should close socket on dispose', async () => {
     // Given
-    const receiver = new DishReceiver(dish);
+    const receiver = new DishReceiver(dish, logger);
     const group = PrefixedGroup.hello({ url: 'udp://239.0.0.1:5555', name: 'test-group' });
 
     await receiver.start(group);
@@ -54,7 +55,7 @@ describe('DishReceiver', () => {
 
   it('should close socket on stop', async () => {
     // Given
-    using receiver = new DishReceiver(dish);
+    using receiver = new DishReceiver(dish, logger);
     const group = PrefixedGroup.hello({ url: 'udp://239.0.0.1:5555', name: 'test-group' });
 
     await receiver.start(group);
@@ -68,7 +69,7 @@ describe('DishReceiver', () => {
 
   it('should throw error when fails to close socket', async () => {
     // Given
-    using receiver = new DishReceiver(dish);
+    using receiver = new DishReceiver(dish, logger);
     const group = PrefixedGroup.hello({ url: 'udp://239.0.0.1:5555', name: 'test-group' });
 
     dish.close.mockImplementationOnce(() => {
@@ -83,7 +84,7 @@ describe('DishReceiver', () => {
 
   it('should register handler', () => {
     // Given
-    using receiver = new DishReceiver(dish);
+    using receiver = new DishReceiver(dish, logger);
     const handler = async (_data: object): Promise<void> => {};
 
     // When
@@ -95,7 +96,7 @@ describe('DishReceiver', () => {
 
   it('should deregister handler', () => {
     // Given
-    using receiver = new DishReceiver(dish);
+    using receiver = new DishReceiver(dish, logger);
     const handler = async (_data: object): Promise<void> => {};
 
     receiver.register(handler);
@@ -111,7 +112,7 @@ describe('DishReceiver', () => {
     // Given
     const data: ServiceQuery = { name: 'test-.*', role: 'test-role' };
     const stubDish = new StubDish([Buffer.from(JSON.stringify(data))]);
-    using receiver = new DishReceiver(stubDish as any);
+    using receiver = new DishReceiver(stubDish as any, logger);
     const mockedHandler = mock<Handler>();
 
     receiver.register((message) => mockedHandler.handle(message));
@@ -141,7 +142,7 @@ describe('DishReceiver', () => {
       urls: { test: 'http://localhost:8080' }
     };
     const stubDish = new StubDish([Buffer.from(JSON.stringify(data1)), Buffer.from(JSON.stringify(data2))]);
-    using receiver = new DishReceiver(stubDish as any);
+    using receiver = new DishReceiver(stubDish as any, logger);
     const mockedHandler1 = mock<Handler>();
     const mockedHandler2 = mock<Handler>();
 
@@ -176,7 +177,7 @@ describe('DishReceiver', () => {
       urls: { test: 'http://localhost:8080' }
     };
     const stubDish = new StubDish([Buffer.from(JSON.stringify(data))]);
-    using receiver = new DishReceiver(stubDish as any);
+    using receiver = new DishReceiver(stubDish as any, logger);
     const mockedHandler1 = mock<Handler>();
     const mockedHandler2 = mock<Handler>();
 
@@ -201,7 +202,7 @@ describe('DishReceiver', () => {
     // Given
     const message = Buffer.from('not-a-valid-json');
     const stubDish = new StubDish([message]);
-    using receiver = new DishReceiver(stubDish as any);
+    using receiver = new DishReceiver(stubDish as any, logger);
     const mockedHandler = mock<Handler>();
 
     receiver.register((data) => mockedHandler.handle(data));

@@ -1,6 +1,6 @@
 // noinspection JSVoidFunctionReturnValueUsed
 
-import { mock, mockReset } from 'jest-mock-extended';
+import { mock, mockReset, mockFn } from 'jest-mock-extended';
 import { randomUUID } from 'node:crypto';
 import {
   DiscoveryEvent,
@@ -15,6 +15,7 @@ import {
 } from '../../../src';
 import { DefaultDiscoverer } from '../../../src/discoverer/default.discoverer';
 import { PrefixedGroup } from '../../../src/common/prefixed.group';
+import logger from '../../test.logger';
 
 const sender = mock<Sender>();
 const receiver = mock<Receiver>();
@@ -27,7 +28,7 @@ beforeEach(() => {
 describe('DefaultDiscoverer', () => {
   it('should start the sender and receiver on start', async () => {
     // Given
-    using discoverer = new DefaultDiscoverer(sender, receiver);
+    using discoverer = new DefaultDiscoverer(sender, receiver, logger);
     const group: Group = { url: 'udp://239.0.0.1:5555', name: 'test-group' };
 
     // When
@@ -40,7 +41,7 @@ describe('DefaultDiscoverer', () => {
 
   it('should stop the sender and receiver on stop', async () => {
     // Given
-    const discoverer = new DefaultDiscoverer(sender, receiver);
+    const discoverer = new DefaultDiscoverer(sender, receiver, logger);
     const group: Group = { url: 'udp://239.0.0.1:5555', name: 'test-group' };
 
     await discoverer.start(group);
@@ -55,7 +56,7 @@ describe('DefaultDiscoverer', () => {
 
   it('should stop the sender and receiver on dispose', async () => {
     // Given
-    const discoverer = new DefaultDiscoverer(sender, receiver);
+    const discoverer = new DefaultDiscoverer(sender, receiver, logger);
     const group: Group = { url: 'udp://239.0.0.1:5555', name: 'test-group' };
 
     await discoverer.start(group);
@@ -70,7 +71,7 @@ describe('DefaultDiscoverer', () => {
 
   it('should send discovery query passed to discover', async () => {
     // Given
-    using discoverer = new DefaultDiscoverer(sender, receiver);
+    using discoverer = new DefaultDiscoverer(sender, receiver, logger);
     const group: Group = { url: 'udp://239.0.0.1:5555', name: 'test-group' };
     const query: ServiceQuery = { name: 'test-.*', role: 'test-role' };
 
@@ -85,7 +86,7 @@ describe('DefaultDiscoverer', () => {
 
   it('should send discovery query passed to start', async () => {
     // Given
-    using discoverer = new DefaultDiscoverer(sender, receiver);
+    using discoverer = new DefaultDiscoverer(sender, receiver, logger);
     const group: Group = { url: 'udp://239.0.0.1:5555', name: 'test-group' };
     const query: ServiceQuery = { name: 'test-.*', role: 'test-role' };
 
@@ -100,7 +101,7 @@ describe('DefaultDiscoverer', () => {
 
   it('should not send discovery query if discoverer not started', async () => {
     // Given
-    using discoverer = new DefaultDiscoverer(sender, receiver);
+    using discoverer = new DefaultDiscoverer(sender, receiver, logger);
     const query: ServiceQuery = { name: 'test-.*', role: 'test-role' };
 
     // When
@@ -112,7 +113,7 @@ describe('DefaultDiscoverer', () => {
 
   it('should not send discovery query if no query provided', async () => {
     // Given
-    using discoverer = new DefaultDiscoverer(sender, receiver);
+    using discoverer = new DefaultDiscoverer(sender, receiver, logger);
     const group: Group = { url: 'udp://239.0.0.1:5555', name: 'test-group' };
 
     await discoverer.start(group);
@@ -126,7 +127,7 @@ describe('DefaultDiscoverer', () => {
 
   it('should register discovery event handler for all event types', () => {
     // Given
-    using discoverer = new DefaultDiscoverer(sender, receiver);
+    using discoverer = new DefaultDiscoverer(sender, receiver, logger);
     const handler: OnDiscoveryEvent = async (_event: DiscoveryEvent): Promise<void> => {};
 
     // When
@@ -140,7 +141,7 @@ describe('DefaultDiscoverer', () => {
 
   it('should register discovery event handler for single event type', () => {
     // Given
-    using discoverer = new DefaultDiscoverer(sender, receiver);
+    using discoverer = new DefaultDiscoverer(sender, receiver, logger);
     const handler: OnDiscoveryEvent = async (_event: DiscoveryEvent): Promise<void> => {};
 
     // When
@@ -154,7 +155,7 @@ describe('DefaultDiscoverer', () => {
 
   it('should deregister discovery event handler for all event types', () => {
     // Given
-    using discoverer = new DefaultDiscoverer(sender, receiver);
+    using discoverer = new DefaultDiscoverer(sender, receiver, logger);
     const handler: OnDiscoveryEvent = async (_event: DiscoveryEvent): Promise<void> => {};
 
     discoverer.register(handler);
@@ -170,7 +171,7 @@ describe('DefaultDiscoverer', () => {
 
   it('should deregister discovery event handler for single event type', () => {
     // Given
-    using discoverer = new DefaultDiscoverer(sender, receiver);
+    using discoverer = new DefaultDiscoverer(sender, receiver, logger);
     const handler: OnDiscoveryEvent = async (_event: DiscoveryEvent): Promise<void> => {};
 
     discoverer.register(handler);
@@ -186,7 +187,7 @@ describe('DefaultDiscoverer', () => {
 
   it('should call discovered handler on a matching new service info', async () => {
     // Given
-    using discoverer = new DefaultDiscoverer(sender, receiver);
+    using discoverer = new DefaultDiscoverer(sender, receiver, logger);
     const group: Group = { url: 'udp://239.0.0.1:5555', name: 'test-group' };
     const query: ServiceQuery = { name: 'test-.*', role: 'test-role' };
 
@@ -221,9 +222,46 @@ describe('DefaultDiscoverer', () => {
     expect(discoverer.getServices()[service.uuid]).toStrictEqual(service);
   });
 
+  it('should omit null info and address from the discovered service info', async () => {
+    // Given
+    using discoverer = new DefaultDiscoverer(sender, receiver, logger);
+    const group: Group = { url: 'udp://239.0.0.1:5555', name: 'test-group' };
+    const query: ServiceQuery = { name: 'test-.*', role: 'test-role' };
+
+    const receivedPromise = new Promise<void>((resolve) => {
+      discoverer.register(
+        async (_event) => {
+          resolve();
+        },
+        new Set([DiscoveryEventType.DISCOVERED])
+      );
+    });
+
+    let serviceHandler: OnMessage | undefined;
+    receiver.register.mockImplementation((handler) => {
+      serviceHandler = handler;
+    });
+
+    await discoverer.start(group, query);
+
+    const service: ServiceInfo = {
+      uuid: randomUUID(),
+      name: 'test-service',
+      role: 'test-role',
+      urls: { test: 'http://localhost:8080' }
+    };
+
+    // When
+    await serviceHandler?.({ ...service, info: null, address: null });
+
+    // Then
+    await receivedPromise;
+    expect(discoverer.getServices()[service.uuid]).toStrictEqual(service);
+  });
+
   it('should call updated handler on a matching updated service info', async () => {
     // Given
-    using discoverer = new DefaultDiscoverer(sender, receiver);
+    using discoverer = new DefaultDiscoverer(sender, receiver, logger);
     const group: Group = { url: 'udp://239.0.0.1:5555', name: 'test-group' };
     const query: ServiceQuery = { name: 'test-.*', role: 'test-role' };
 
@@ -267,7 +305,7 @@ describe('DefaultDiscoverer', () => {
 
   it('should call unchanged handler if service info matches query but unchanged', async () => {
     // Given
-    using discoverer = new DefaultDiscoverer(sender, receiver);
+    using discoverer = new DefaultDiscoverer(sender, receiver, logger);
     const group: Group = { url: 'udp://239.0.0.1:5555', name: 'test-group' };
     const query: ServiceQuery = { name: 'test-.*', role: 'test-role' };
 
@@ -305,7 +343,7 @@ describe('DefaultDiscoverer', () => {
 
   it('should not call handler if service info does not match query', async () => {
     // Given
-    using discoverer = new DefaultDiscoverer(sender, receiver);
+    using discoverer = new DefaultDiscoverer(sender, receiver, logger);
     const group: Group = { url: 'udp://239.0.0.1:5555', name: 'test-group' };
     const query: ServiceQuery = { name: 'test-.*', role: 'test-role' };
 
@@ -340,9 +378,32 @@ describe('DefaultDiscoverer', () => {
     await receivedPromise;
   });
 
+  it.each([null, 'not-an-object', 42])('should not call handler if message is not an object: %p', async (message) => {
+    // Given
+    using discoverer = new DefaultDiscoverer(sender, receiver, logger);
+    const group: Group = { url: 'udp://239.0.0.1:5555', name: 'test-group' };
+    const query: ServiceQuery = { name: 'test-.*', role: 'test-role' };
+
+    const handler = mockFn();
+    discoverer.register(handler);
+
+    let serviceHandler: OnMessage | undefined;
+    receiver.register.mockImplementation((h) => {
+      serviceHandler = h;
+    });
+
+    await discoverer.start(group, query);
+
+    // When
+    await serviceHandler?.(message as never);
+
+    // Then
+    expect(handler).not.toHaveBeenCalled();
+  });
+
   it('should not call handler if service info is invalid', async () => {
     // Given
-    using discoverer = new DefaultDiscoverer(sender, receiver);
+    using discoverer = new DefaultDiscoverer(sender, receiver, logger);
     const group: Group = { url: 'udp://239.0.0.1:5555', name: 'test-group' };
     const query: ServiceQuery = { name: 'test-.*', role: 'test-role' };
 
@@ -374,7 +435,7 @@ describe('DefaultDiscoverer', () => {
 
   it('should handle error thrown by handler', async () => {
     // Given
-    using discoverer = new DefaultDiscoverer(sender, receiver);
+    using discoverer = new DefaultDiscoverer(sender, receiver, logger);
     const group: Group = { url: 'udp://239.0.0.1:5555', name: 'test-group' };
     const query: ServiceQuery = { name: 'test-.*', role: 'test-role' };
 

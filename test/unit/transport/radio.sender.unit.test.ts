@@ -6,6 +6,7 @@ import { Radio } from 'zeromq/draft';
 import { type ServiceInfo, ServiceQuery } from '../../../src';
 import { PrefixedGroup } from '../../../src/common/prefixed.group';
 import { RadioSender } from '../../../src/transport/radio.sender';
+import logger from '../../test.logger';
 
 const radio = mock<Radio>();
 
@@ -16,7 +17,7 @@ beforeEach(() => {
 describe('RadioSender', () => {
   it('should throw error when restarted without stopping', async () => {
     // Given
-    using sender = new RadioSender(radio);
+    using sender = new RadioSender(radio, logger);
     const group = PrefixedGroup.hello({ url: 'udp://239.0.0.1:5555', name: 'test-group' });
 
     sender.start(group);
@@ -27,7 +28,7 @@ describe('RadioSender', () => {
 
   it('should throw error when fails to connect socket', async () => {
     // Given
-    using sender = new RadioSender(radio);
+    using sender = new RadioSender(radio, logger);
     const group = PrefixedGroup.hello({ url: 'udp://239.0.0.1:5555', name: 'test-group' });
     radio.connect.mockImplementation(() => {
       throw new Error('Connection failed');
@@ -39,7 +40,7 @@ describe('RadioSender', () => {
 
   it('should close socket on dispose', async () => {
     // Given
-    const sender = new RadioSender(radio);
+    const sender = new RadioSender(radio, logger);
     const group = PrefixedGroup.hello({ url: 'udp://239.0.0.1:5555', name: 'test-group' });
 
     sender.start(group);
@@ -53,7 +54,7 @@ describe('RadioSender', () => {
 
   it('should close socket on stop', async () => {
     // Given
-    using sender = new RadioSender(radio);
+    using sender = new RadioSender(radio, logger);
     const group = PrefixedGroup.hello({ url: 'udp://239.0.0.1:5555', name: 'test-group' });
 
     sender.start(group);
@@ -67,7 +68,7 @@ describe('RadioSender', () => {
 
   it('should throw error when fails to close socket', async () => {
     // Given
-    using sender = new RadioSender(radio);
+    using sender = new RadioSender(radio, logger);
     const group = PrefixedGroup.hello({ url: 'udp://239.0.0.1:5555', name: 'test-group' });
 
     radio.close.mockImplementationOnce(() => {
@@ -82,7 +83,7 @@ describe('RadioSender', () => {
 
   it('should send message successfully', async () => {
     // Given
-    using sender = new RadioSender(radio);
+    using sender = new RadioSender(radio, logger);
     const group = PrefixedGroup.hello({ url: 'udp://239.0.0.1:5555', name: 'test-group' });
     const data: ServiceInfo = {
       uuid: randomUUID(),
@@ -104,7 +105,7 @@ describe('RadioSender', () => {
 
   it('should not send message if not started', async () => {
     // Given
-    using sender = new RadioSender(radio);
+    using sender = new RadioSender(radio, logger);
     const data: ServiceInfo = {
       uuid: randomUUID(),
       name: 'test-service',
@@ -121,7 +122,7 @@ describe('RadioSender', () => {
 
   it('should handle error when fails to send message', async () => {
     // Given
-    using sender = new RadioSender(radio);
+    using sender = new RadioSender(radio, logger);
     const group = PrefixedGroup.query({ url: 'udp://239.0.0.1:5555', name: 'test-group' });
     const data: ServiceQuery = { name: 'test-.*', role: 'test-role' };
     const message = JSON.stringify(data);

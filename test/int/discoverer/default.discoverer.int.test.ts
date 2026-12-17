@@ -5,15 +5,16 @@ import { DefaultDiscoverer } from '../../../src/discoverer/default.discoverer';
 import { DishReceiver } from '../../../src/transport/dish.receiver';
 import { PrefixedGroup } from '../../../src/common/prefixed.group';
 import { RadioSender } from '../../../src/transport/radio.sender';
+import logger from '../../test.logger';
 
 describe('DefaultDiscoverer', () => {
   it('should initiate service discovery', async () => {
     // Given
     const dish1 = new Dish();
     const radio1 = new Radio();
-    using sender = new RadioSender(radio1);
-    using receiver = new DishReceiver(dish1);
-    using discoverer = new DefaultDiscoverer(sender, receiver);
+    using sender = new RadioSender(radio1, logger);
+    using receiver = new DishReceiver(dish1, logger);
+    using discoverer = new DefaultDiscoverer(sender, receiver, logger);
 
     const group: Group = { url: 'udp://239.0.0.1:5555', name: 'test-group' };
 
@@ -41,9 +42,9 @@ describe('DefaultDiscoverer', () => {
     // Given
     const dish1 = new Dish();
     const radio1 = new Radio();
-    const sender = new RadioSender(radio1);
-    const receiver = new DishReceiver(dish1);
-    using discoverer = new DefaultDiscoverer(sender, receiver);
+    const sender = new RadioSender(radio1, logger);
+    const receiver = new DishReceiver(dish1, logger);
+    using discoverer = new DefaultDiscoverer(sender, receiver, logger);
 
     const receivedPromise = new Promise<void>((resolve) => {
       discoverer.register(async (_event) => {

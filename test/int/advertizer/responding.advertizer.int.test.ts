@@ -5,15 +5,16 @@ import { DishReceiver } from '../../../src/transport/dish.receiver';
 import { PrefixedGroup } from '../../../src/common/prefixed.group';
 import { RadioSender } from '../../../src/transport/radio.sender';
 import { RespondingAdvertizer } from '../../../src/advertizer/responding.advertizer';
+import logger from '../../test.logger';
 
 describe('RespondingAdvertizer', () => {
   it('should advertise the service in response to a matching query', async () => {
     // Given
     const dish1 = new Dish();
     const radio1 = new Radio();
-    using sender = new RadioSender(radio1);
-    using receiver = new DishReceiver(dish1);
-    using advertizer = new RespondingAdvertizer(sender, receiver);
+    using sender = new RadioSender(radio1, logger);
+    using receiver = new DishReceiver(dish1, logger);
+    using advertizer = new RespondingAdvertizer(sender, receiver, undefined, logger);
 
     const group: Group = { url: 'udp://239.0.0.1:5555', name: 'test-group' };
 

@@ -4,13 +4,14 @@ import { type Group, type ServiceInfo } from '../../../src';
 import { DefaultAdvertizer } from '../../../src/advertizer/default.advertizer';
 import { PrefixedGroup } from '../../../src/common/prefixed.group';
 import { RadioSender } from '../../../src/transport/radio.sender';
+import logger from '../../test.logger';
 
 describe('DefaultAdvertizer', () => {
   it('should advertise the service', async () => {
     // Given
     const radio = new Radio();
-    using sender = new RadioSender(radio);
-    using advertizer = new DefaultAdvertizer(sender);
+    using sender = new RadioSender(radio, logger);
+    using advertizer = new DefaultAdvertizer(sender, logger);
 
     const group: Group = { url: 'udp://239.0.0.1:5555', name: 'test-group' };
 

@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { type Group, OnMessage, Receiver, Sender, type ServiceInfo, ServiceQuery } from '../../../src';
 import { PrefixedGroup } from '../../../src/common/prefixed.group';
 import { RespondingAdvertizer } from '../../../src/advertizer/responding.advertizer';
+import logger from '../../test.logger';
 
 const sender = mock<Sender>();
 const receiver = mock<Receiver>();
@@ -17,7 +18,7 @@ beforeEach(() => {
 describe('RespondingAdvertizer', () => {
   it('should start the sender and receiver on start', async () => {
     // Given
-    using advertizer = new RespondingAdvertizer(sender, receiver);
+    using advertizer = new RespondingAdvertizer(sender, receiver, undefined, logger);
     const group: Group = { url: 'udp://239.0.0.1:5555', name: 'test-group' };
 
     // When
@@ -30,7 +31,7 @@ describe('RespondingAdvertizer', () => {
 
   it('should stop the sender and receiver on stop', async () => {
     // Given
-    const advertizer = new RespondingAdvertizer(sender, receiver);
+    const advertizer = new RespondingAdvertizer(sender, receiver, undefined, logger);
     const group: Group = { url: 'udp://239.0.0.1:5555', name: 'test-group' };
 
     await advertizer.start(group);
@@ -45,7 +46,7 @@ describe('RespondingAdvertizer', () => {
 
   it('should stop the sender and receiver on dispose', async () => {
     // Given
-    const advertizer = new RespondingAdvertizer(sender, receiver);
+    const advertizer = new RespondingAdvertizer(sender, receiver, undefined, logger);
     const group: Group = { url: 'udp://239.0.0.1:5555', name: 'test-group' };
 
     await advertizer.start(group);
@@ -60,7 +61,7 @@ describe('RespondingAdvertizer', () => {
 
   it('should advertise the service in response to a matching query', async () => {
     // Given
-    using advertizer = new RespondingAdvertizer(sender, receiver);
+    using advertizer = new RespondingAdvertizer(sender, receiver, undefined, logger);
     const group: Group = { url: 'udp://239.0.0.1:5555', name: 'test-group' };
     const service: ServiceInfo = {
       uuid: randomUUID(),
@@ -87,7 +88,7 @@ describe('RespondingAdvertizer', () => {
 
   it('should not advertise the service in response to a non-matching query', async () => {
     // Given
-    using advertizer = new RespondingAdvertizer(sender, receiver);
+    using advertizer = new RespondingAdvertizer(sender, receiver, undefined, logger);
     const group: Group = { url: 'udp://239.0.0.1:5555', name: 'test-group' };
     const service: ServiceInfo = {
       uuid: randomUUID(),
@@ -114,7 +115,7 @@ describe('RespondingAdvertizer', () => {
 
   it('should not advertise the service in response to an invalid query', async () => {
     // Given
-    using advertizer = new RespondingAdvertizer(sender, receiver);
+    using advertizer = new RespondingAdvertizer(sender, receiver, undefined, logger);
     const group: Group = { url: 'udp://239.0.0.1:5555', name: 'test-group' };
     const service: ServiceInfo = {
       uuid: randomUUID(),

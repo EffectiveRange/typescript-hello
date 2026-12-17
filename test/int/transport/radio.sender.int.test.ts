@@ -3,13 +3,14 @@ import { Dish, Radio } from 'zeromq/draft';
 import { type ServiceInfo } from '../../../src';
 import { PrefixedGroup } from '../../../src/common/prefixed.group';
 import { RadioSender } from '../../../src/transport/radio.sender';
+import logger from '../../test.logger';
 
 describe('RadioSender', () => {
   it('should send message', async () => {
     // Given
     const dish = new Dish();
     const radio = new Radio();
-    using sender = new RadioSender(radio);
+    using sender = new RadioSender(radio, logger);
 
     const group = PrefixedGroup.hello({ url: 'udp://239.0.0.1:5555', name: 'test-group' });
     await dish.bind(group.url);
