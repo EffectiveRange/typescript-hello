@@ -1,17 +1,10 @@
 import type { Config } from '@jest/types';
 
 const config: Config.InitialOptions = {
-  preset: 'ts-jest/presets/default-esm',
   testEnvironment: 'node',
   extensionsToTreatAsEsm: ['.ts'],
   transform: {
-    '^.+\\.ts$': [
-      'ts-jest',
-      {
-        tsconfig: 'tsconfig.test.json',
-        useESM: true
-      }
-    ]
+    '^.+\\.ts$': '@swc/jest'
   },
   setupFilesAfterEnv: ['<rootDir>/test/int/jest.setup.int.ts'],
   moduleNameMapper: {

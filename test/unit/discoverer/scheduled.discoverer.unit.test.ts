@@ -1,15 +1,15 @@
 // noinspection JSVoidFunctionReturnValueUsed
 
-import { mock, mockReset } from 'jest-mock-extended';
+import { createMock, type DeepMocked } from '@golevelup/ts-jest';
 import { UUID } from 'node:crypto';
 import { Discoverer, DiscoveryEvent, Group, OnDiscoveryEvent, ServiceInfo, ServiceQuery } from '../../../src';
 import { ScheduledDiscoverer } from '../../../src/discoverer/scheduled.discoverer';
 import logger from '../../test.logger';
 
-const discoverer = mock<Discoverer>();
+let discoverer: DeepMocked<Discoverer>;
 
 beforeEach(() => {
-  mockReset(discoverer);
+  discoverer = createMock<Discoverer>();
 });
 
 describe('ScheduledDiscoverer', () => {

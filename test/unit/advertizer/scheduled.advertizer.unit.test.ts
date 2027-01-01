@@ -1,15 +1,15 @@
 // noinspection JSVoidFunctionReturnValueUsed
 
-import { mock, mockReset } from 'jest-mock-extended';
+import { createMock, type DeepMocked } from '@golevelup/ts-jest';
 import { randomUUID } from 'node:crypto';
 import type { Advertizer, Group, ServiceInfo } from '../../../src';
 import { ScheduledAdvertizer } from '../../../src/advertizer/scheduled.advertizer';
 import logger from '../../test.logger';
 
-const advertizer = mock<Advertizer>();
+let advertizer: DeepMocked<Advertizer>;
 
 beforeEach(() => {
-  mockReset(advertizer);
+  advertizer = createMock<Advertizer>();
 });
 
 describe('ScheduledAdvertizer', () => {

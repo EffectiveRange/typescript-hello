@@ -1,6 +1,7 @@
 // noinspection JSVoidFunctionReturnValueUsed
 
-import { mock, mockReset, mockFn } from 'jest-mock-extended';
+import { createMock, type DeepMocked } from '@golevelup/ts-jest';
+import { jest } from '@jest/globals';
 import { randomUUID } from 'node:crypto';
 import {
   DiscoveryEvent,
@@ -17,12 +18,12 @@ import { DefaultDiscoverer } from '../../../src/discoverer/default.discoverer';
 import { PrefixedGroup } from '../../../src/common/prefixed.group';
 import logger from '../../test.logger';
 
-const sender = mock<Sender>();
-const receiver = mock<Receiver>();
+let sender: DeepMocked<Sender>;
+let receiver: DeepMocked<Receiver>;
 
 beforeEach(() => {
-  mockReset(sender);
-  mockReset(receiver);
+  sender = createMock<Sender>();
+  receiver = createMock<Receiver>();
 });
 
 describe('DefaultDiscoverer', () => {
@@ -384,7 +385,7 @@ describe('DefaultDiscoverer', () => {
     const group: Group = { url: 'udp://239.0.0.1:5555', name: 'test-group' };
     const query: ServiceQuery = { name: 'test-.*', role: 'test-role' };
 
-    const handler = mockFn();
+    const handler = jest.fn<OnDiscoveryEvent>();
     discoverer.register(handler);
 
     let serviceHandler: OnMessage | undefined;
