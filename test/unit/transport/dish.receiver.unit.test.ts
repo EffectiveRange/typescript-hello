@@ -1,6 +1,6 @@
 // noinspection JSVoidFunctionReturnValueUsed
 
-import { mock, mockReset } from 'jest-mock-extended';
+import { createMock, type DeepMocked } from '@golevelup/ts-jest';
 import { randomUUID } from 'node:crypto';
 import { Dish } from 'zeromq/draft';
 import { Message } from 'zeromq';
@@ -9,10 +9,10 @@ import { DishReceiver } from '../../../src/transport/dish.receiver';
 import { PrefixedGroup } from '../../../src/common/prefixed.group';
 import logger from '../../test.logger';
 
-const dish = mock<Dish>();
+let dish: DeepMocked<Dish>;
 
 beforeEach(() => {
-  mockReset(dish);
+  dish = createMock<Dish>();
 });
 
 describe('DishReceiver', () => {
@@ -113,7 +113,7 @@ describe('DishReceiver', () => {
     const data: ServiceQuery = { name: 'test-.*', role: 'test-role' };
     const stubDish = new StubDish([Buffer.from(JSON.stringify(data))]);
     using receiver = new DishReceiver(stubDish as any, logger);
-    const mockedHandler = mock<Handler>();
+    const mockedHandler = createMock<Handler>();
 
     receiver.register((message) => mockedHandler.handle(message));
 
@@ -143,8 +143,8 @@ describe('DishReceiver', () => {
     };
     const stubDish = new StubDish([Buffer.from(JSON.stringify(data1)), Buffer.from(JSON.stringify(data2))]);
     using receiver = new DishReceiver(stubDish as any, logger);
-    const mockedHandler1 = mock<Handler>();
-    const mockedHandler2 = mock<Handler>();
+    const mockedHandler1 = createMock<Handler>();
+    const mockedHandler2 = createMock<Handler>();
 
     receiver.register((message) => mockedHandler1.handle(message));
     receiver.register((message) => mockedHandler2.handle(message));
@@ -178,8 +178,8 @@ describe('DishReceiver', () => {
     };
     const stubDish = new StubDish([Buffer.from(JSON.stringify(data))]);
     using receiver = new DishReceiver(stubDish as any, logger);
-    const mockedHandler1 = mock<Handler>();
-    const mockedHandler2 = mock<Handler>();
+    const mockedHandler1 = createMock<Handler>();
+    const mockedHandler2 = createMock<Handler>();
 
     mockedHandler1.handle.mockRejectedValueOnce(new Error('Handler failed'));
     mockedHandler2.handle.mockResolvedValue();
@@ -203,7 +203,7 @@ describe('DishReceiver', () => {
     const message = Buffer.from('not-a-valid-json');
     const stubDish = new StubDish([message]);
     using receiver = new DishReceiver(stubDish as any, logger);
-    const mockedHandler = mock<Handler>();
+    const mockedHandler = createMock<Handler>();
 
     receiver.register((data) => mockedHandler.handle(data));
 

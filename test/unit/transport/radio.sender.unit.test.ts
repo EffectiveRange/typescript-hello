@@ -1,6 +1,6 @@
 // noinspection JSVoidFunctionReturnValueUsed
 
-import { mock, mockReset } from 'jest-mock-extended';
+import { createMock, type DeepMocked } from '@golevelup/ts-jest';
 import { randomUUID } from 'node:crypto';
 import { Radio } from 'zeromq/draft';
 import { type ServiceInfo, ServiceQuery } from '../../../src';
@@ -8,10 +8,10 @@ import { PrefixedGroup } from '../../../src/common/prefixed.group';
 import { RadioSender } from '../../../src/transport/radio.sender';
 import logger from '../../test.logger';
 
-const radio = mock<Radio>();
+let radio: DeepMocked<Radio>;
 
 beforeEach(() => {
-  mockReset(radio);
+  radio = createMock<Radio>();
 });
 
 describe('RadioSender', () => {
